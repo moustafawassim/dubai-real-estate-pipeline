@@ -52,7 +52,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d
 ```
 
-4. Once PostgreSQL is ready, load the CSV and run the checks. **The loader replaces the transactions table on every run.**
+4. Once PostgreSQL is ready, load the CSV and run the checks. The loader reads the full CSV and inserts only new transaction IDs. Existing rows remain unchanged, including when a price changes. On an empty database it creates the table with a primary key on `transaction_id`.
 
 ```powershell
 .\.venv\Scripts\python.exe src/load.py
