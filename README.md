@@ -22,6 +22,20 @@ How do Dubai's most active areas compare with its most expensive ones? This Powe
 
 The figures below cover retained records for 2000–2026. The price filter excludes both extremes, so the totals describe the cleaned sample. The 2026 data covers only part of the year.
 
+## Automated validation and logging
+
+To check the full cleaned CSV without connecting to PostgreSQL, run this command from the project root after installing the dependencies.
+
+```powershell
+python src/load.py --validate-only
+```
+
+The loader checks for an empty dataset, missing required columns, blank or duplicate transaction IDs, and missing or invalid dates. Sale prices, prices per square metre and property areas must be finite numbers greater than zero. If validation fails, the loader reports the problem and exits before opening a database connection.
+
+A normal run performs the same checks, then loads batches of 1,000 rows in one transaction. Duplicate IDs within the CSV fail validation. IDs already in PostgreSQL are skipped. If a batch fails, PostgreSQL rolls back the entire load.
+
+The terminal and `logs/load.log` show progress after the first batch, every 25,000 rows and at completion. The final messages report elapsed time and, after a successful commit, how many rows were inserted or skipped. The log stays local.
+
 ## SQL validation
 
 | Measure | PostgreSQL result | Power BI display |
